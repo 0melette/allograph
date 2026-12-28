@@ -1,50 +1,106 @@
+"""Check the desktop and web fonts using HarfBuzz and FontTools."""
+
 from pathlib import Path
-from PIL import Image,ImageFont,ImageDraw,features
+
+import uharfbuzz as hb
 from fontTools.ttLib import TTFont
-import ctypes as c
-from ctypes.util import find_library
-out=Path(__file__).resolve().parents[1]/'fonts'
-v1=out/'AllographV1-Regular.ttf'
-v2=out/'AllographV2-Regular.ttf'
 
-# Query actual shaping via the installed HarfBuzz C API.
-hb=c.CDLL(find_library('harfbuzz'))
-def api(name,ret,args):
- f=getattr(hb,name);f.restype=ret;f.argtypes=args;return f
-P=c.c_void_p
-create_blob=api('hb_blob_create_from_file',P,[c.c_char_p])
-face_new=api('hb_face_create',P,[P,c.c_uint])
-font_new=api('hb_font_create',P,[P])
-otfunc=api('hb_ot_font_set_funcs',None,[P])
-create_buf=api('hb_buffer_create',P,[])
-addtext=api('hb_buffer_add_utf8',None,[P,c.c_char_p,c.c_int,c.c_uint,c.c_int])
-guess=api('hb_buffer_guess_segment_properties',None,[P])
-shape=api('hb_shape',None,[P,P,P,c.c_uint])
-class GlyphInfo(c.Structure):
- _fields_=[('codepoint',c.c_uint32),('mask',c.c_uint32),('cluster',c.c_uint32),('var1',c.c_uint32),('var2',c.c_uint32)]
-class GlyphPos(c.Structure):
- _fields_=[('x_advance',c.c_int32),('y_advance',c.c_int32),('x_offset',c.c_int32),('y_offset',c.c_int32),('var',c.c_uint32)]
-get_info=api('hb_buffer_get_glyph_infos',c.POINTER(GlyphInfo),[P,c.POINTER(c.c_uint)])
-get_pos=api('hb_buffer_get_glyph_positions',c.POINTER(GlyphPos),[P,c.POINTER(c.c_uint)])
-def hbshape(p,text):
- blob=create_blob(str(p).encode());face=face_new(blob,0);fo=font_new(face);otfunc(fo);buf=create_buf()
- raw=text.encode();addtext(buf,raw,len(raw),0,len(raw));guess(buf);shape(fo,buf,None,0)
- count=c.c_uint();info=get_info(buf,c.byref(count));pos=get_pos(buf,c.byref(count));names=TTFont(p).getGlyphOrder()
- return [names[info[i].codepoint] for i in range(count.value)],sum(pos[i].x_advance for i in range(count.value))
-for s in ['banana haha minimum','the different letters','handwriting','nnnnnnnn','tomorrow morning']:
- print(repr(s))
- for p in [v1,v2]:
-  glyphs,width=hbshape(p,s);print(p.name,width,glyphs)
-g,_=hbshape(v2,'nnnnnnnn');assert len(set(g))>=3
-g,_=hbshape(v2,'the different handwriting');assert 'th.liga' in g and 'ff.liga' in g and 'ing.liga' in g
+FONTS = Path(__file__).resolve().parents[1] / "fonts"
+AXES = {
+    "SPED": (0, 40, 100),
+    "JOIN": (0, 50, 100),
+    "PENW": (0, 50, 100),
+    "SLNT": (-10, 0, 10),
+    "BASE": (0, 30, 100),
+    "SPAC": (0, 50, 100),
+    "NEAT": (0, 50, 100),
+}
 
-g,_=hbshape(v2,'haha')
-assert g[0]!=g[2] and g[1]!=g[3], 'A repeated two-letter pattern should vary'
-_,width1=hbshape(v1,'handwriting')
-_,width2=hbshape(v2,'handwriting')
-assert width2!=width1
-for path,count in [(v1,100),(v2,182)]:
-    ft=TTFont(path)
-    assert len(ft.getGlyphOrder())==count
-    assert set(range(32,127))<=set(ft.getBestCmap())
-print('PASS: font coverage, alternate selection, ligatures and different advances')
+
+def shape(font, text, **features):
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(font, buf, features)
+    names = [font.get_glyph_name(info.codepoint) for info in buf.glyph_infos]
+    return names, sum(pos.x_advance for pos in buf.glyph_positions)
+
+
+def check_web_font(desktop, web_path):
+    # WOFF2 changes the head checksum, timestamp and transform flag.
+    with TTFont(web_path, recalcTimestamp=False) as web:
+        assert web.flavor == "woff2"
+        assert set(web.keys()) == set(desktop.keys())
+        for tag in desktop.reader.tables:
+            if tag != "head":
+                assert desktop.getTableData(tag) == web.getTableData(tag), (
+                    web_path,
+                    tag,
+                )
+        assert web["head"].unitsPerEm == desktop["head"].unitsPerEm
+
+
+def check_variations(font):
+    axes = {
+        axis.tag: (axis.min_value, axis.default_value, axis.max_value)
+        for axis in font.face.axis_infos
+    }
+    assert axes == AXES, axes
+
+    def measure(tag, value):
+        font.set_variations({tag: value})
+        glyph = font.get_nominal_glyph(ord("a"))
+        return font.get_glyph_extents(glyph), font.get_glyph_h_advance(glyph)
+
+    for tag, (low, _, high) in axes.items():
+        assert measure(tag, low) != measure(tag, high), tag
+    font.set_variations({})
+    for pair in ("er", "of", "ow", "tt", "es"):
+        plain, _ = shape(font, pair)
+        joined, _ = shape(font, pair, dlig=True)
+        assert len(plain) == 2 and len(joined) == 1, (pair, plain, joined)
+
+
+def main():
+    widths = []
+    for version, count in enumerate((100, 182, 409, 415), start=1):
+        path = FONTS / f"AllographV{version}-Regular.ttf"
+        with TTFont(path, recalcTimestamp=False) as desktop:
+            if version >= 3:
+                web = (
+                    path.with_suffix(".woff2")
+                    if version == 3
+                    else FONTS / "AllographV4.woff2"
+                )
+                check_web_font(desktop, web)
+            assert desktop["name"].getDebugName(1) == f"Allograph V{version}"
+            assert len(desktop.getGlyphOrder()) == count
+            assert set(range(32, 127)) <= set(desktop.getBestCmap())
+
+        font = hb.Font(hb.Face(path.read_bytes()))
+        widths.append(shape(font, "handwriting")[1])
+        if version >= 2:
+            if version == 2:
+                repeated, _ = shape(font, "nnnnnnnn")
+                assert len(set(repeated)) >= 3, repeated
+                letters, _ = shape(font, "haha")
+                assert letters[0] != letters[2] and letters[1] != letters[3], letters
+            else:
+                # V3 and V4 select forms by context, which can repeat for "haha".
+                repeated, _ = shape(font, "nnnnnnnnnnnn")
+                assert len(set(repeated)) == 8, repeated
+                words, _ = shape(font, "banana banana")
+                assert words[:6] != words[7:], words
+            text = "the different handwriting all"
+            glyphs, width = shape(font, text)
+            for name in ("th", "ff", "ing", "ll"):
+                assert any(g.startswith(name + ".liga") for g in glyphs), glyphs
+            assert width != shape(font, text, kern=False)[1]
+        if version == 4:
+            check_variations(font)
+        print(f"PASS: V{version} ({count} glyphs)")
+    assert widths[0] != widths[1]
+
+
+if __name__ == "__main__":
+    main()

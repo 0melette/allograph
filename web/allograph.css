@@ -1,0 +1,22 @@
+@font-face {
+  font-family: "Allograph V3";
+  src: url("../fonts/AllographV3-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Allograph V4";
+  src: url("../fonts/AllographV4.woff2") format("woff2");
+  font-display: swap;
+}
+
+.handwritten, .handwritten-v4 {
+  font-family: "Allograph V3", sans-serif;
+  font-feature-settings: "calt" 1, "liga" 1, "kern" 1;
+  font-kerning: normal;
+  line-height: 1.6;
+}
+
+.handwritten-v4 {
+  font-family: "Allograph V4", sans-serif;
+}

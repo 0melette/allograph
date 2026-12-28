@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Allograph · Handwriting lab</title>
+  <link rel="stylesheet" href="allograph.css">
+  <link rel="stylesheet" href="preview.css">
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m4 31 4-17 14-6 6 6-6 14-18 3 10-10M22 8l4-5 7 7-5 4"/>
+        <circle cx="16" cy="19" r="2.8"/>
+      </svg>
+      allograph
+    </h1>
+    <button id="reset" type="button">Reset style</button>
+    <button id="copy" type="button">Copy CSS</button>
+    <span class="sr-only" role="status" id="status"></span>
+  </header>
+
+  <main>
+    <div class="notebook">
+      <div class="toolbar">
+        <label for="example">Sample</label>
+        <select id="example">
+          <option value="note">Notebook</option>
+          <option value="repeats">Repeated letters</option>
+          <option value="joins">Joins</option>
+          <option value="custom" disabled>Custom</option>
+        </select>
+        <label><input id="ruled" type="checkbox" checked> Ruled paper</label>
+      </div>
+      <section class="sheet">
+        <div class="caption">
+          <h2>V4 <span>Variable</span></h2>
+          <label for="sample">Type here to edit</label>
+        </div>
+        <textarea id="sample" class="writing handwritten-v4" spellcheck="false" aria-label="Sample text for all versions" placeholder="Write something…">I keep a little notebook in my bag.
+It's full of lists, half-finished letters
+and different ways to write the same thing.</textarea>
+      </section>
+
+      <section class="sheet">
+        <div class="caption"><h2>V3 <span>Eight lowercase forms</span></h2></div>
+        <div class="writing handwritten" id="v3"></div>
+      </section>
+      <section class="sheet" id="older" hidden>
+        <div class="caption"><h2>V2 <span>Four lowercase forms</span></h2></div>
+        <div class="writing" id="v2"></div>
+      </section>
+      <div class="features">
+        <label><input type="checkbox" id="showV2"> Include V2</label>
+        <label><input type="checkbox" id="calt" checked> Alternates</label>
+        <label><input type="checkbox" id="liga" checked> Ligatures</label>
+        <label><input type="checkbox" id="kern" checked> Kerning</label>
+      </div>
+    </div>
+
+    <aside>
+      <div class="toolbar">
+        <h2>V4 style</h2>
+        <select id="preset" aria-label="V4 preset">
+          <option value="default">Default</option>
+          <option value="obsidian">Obsidian</option>
+          <option value="careful">Careful</option>
+          <option value="quick">Quick notes</option>
+          <option value="fine">Fine nib</option>
+          <option value="heavy">Heavy nib</option>
+          <option value="custom" disabled>Custom</option>
+        </select>
+      </div>
+      <div id="axes"></div>
+      <div class="scale">
+        <label for="size">Text size <output id="px" for="size"></output></label>
+        <input id="size" type="range" min="20" max="58" value="36">
+      </div>
+      <details id="settings">
+        <summary>V4 CSS</summary>
+        <pre id="css" tabindex="0"></pre>
+      </details>
+    </aside>
+  </main>
+  <p id="error" role="alert" hidden>Couldn’t load the fonts. Keep the web and fonts folders together.</p>
+</body>
+</html>
