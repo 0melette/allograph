@@ -1,0 +1,9 @@
+/* Install AllographV3-Regular.ttf first; enable this style on selected sites. */
+body, p, li, blockquote, h1, h2, h3, h4, h5, h6, textarea, label {
+  font-family: "Allograph V3", sans-serif !important;
+  font-feature-settings: "calt" 1, "liga" 1, "kern" 1 !important;
+  font-kerning: normal !important;
+}
+pre, code, kbd, samp, pre *, code * {
+  font-family: ui-monospace, monospace !important;
+}

@@ -16,6 +16,8 @@ root=Path(__file__).resolve().parents[1]/'fonts'
 old=root/'AllographV1-Regular.ttf'
 new=root/'AllographV2-Regular.ttf'
 font=TTFont(old)
+# Installing the shaping tests should not change the original layout serializer.
+font.cfg["fontTools.ttLib.tables.otBase:USE_HARFBUZZ_REPACKER"] = False
 glyf=font['glyf']; hmtx=font['hmtx']; order=list(font.getGlyphOrder());cmap=font.getBestCmap()
 def char(c):return cmap[ord(c)]
 def setglyph(n,g,lsb=31,rsb=31):

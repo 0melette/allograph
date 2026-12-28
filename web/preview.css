@@ -1,0 +1,125 @@
+@font-face {
+  font-family: "Allograph V2";
+  src: url("../fonts/AllographV2-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+:root {
+  --ink: #162e5d;
+  --blue: #234ed4;
+  --muted: #5c6678;
+  --edge: #d8dce3;
+  --paper: #fffefa;
+  --size: 36px;
+  accent-color: var(--blue);
+  background: #f4f5f7;
+  color: #192334;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+body { max-width: 1240px; padding: 0 4vw 3rem; margin: auto; }
+header, h1, .toolbar, .caption, .features, aside label, .features label, .toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 22px 0;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--edge);
+}
+h1 { font-size: 30px; letter-spacing: -1.5px; margin: 0 auto 0 0; }
+h1 svg { color: var(--blue); }
+h2 { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: -0.3px; }
+button, select, label, summary, input { cursor: pointer; }
+button, select {
+  color: inherit;
+  background: white;
+  font: 550 14px/1.25 system-ui, sans-serif;
+  border: 1px solid #cdd1db;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+button:hover, select:hover { border-color: var(--blue); }
+#copy { color: white; background: var(--blue); border-color: var(--blue); min-width: 105px; }
+#copy:hover { background: #163cac; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 36px; }
+.toolbar { margin-bottom: 18px; }
+.toolbar label:first-child, aside label { font-weight: 550; }
+.toolbar > :last-child, output, .caption label { margin-left: auto; }
+select { padding: 8px 12px; }
+.sheet {
+  background: var(--paper);
+  box-shadow: 0 2px 4px #1d345309;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.caption { padding: 14px 24px 0; }
+.caption span, .caption label { font-size: 13px; color: var(--muted); font-weight: 450; letter-spacing: 0; }
+.caption span { margin-left: 6px; }
+.caption label { color: var(--blue); }
+.writing {
+  display: block;
+  width: 100%;
+  font-size: var(--size);
+  line-height: 1.55;
+  padding: 8px 24px 20px;
+  min-height: calc(4.65em + 28px);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+  margin: 0;
+}
+.ruled .writing {
+  background: repeating-linear-gradient(transparent 0 calc(1.55em - 1px), #dae2f0 0 1.55em);
+  background-position: 0 calc(8px - .26em);
+}
+#sample { resize: vertical; field-sizing: content; }
+#sample:focus { outline: none; }
+.sheet:focus-within { box-shadow: 0 0 0 2px var(--blue); }
+#v2 { font-family: "Allograph V2", sans-serif; }
+.features { flex-wrap: wrap; gap: 12px 24px; }
+.features label, .toolbar label { gap: 7px; font-size: 14px; }
+input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+aside { min-width: 0; }
+aside label { font-size: 14px; }
+output { font-variant-numeric: tabular-nums; color: var(--blue); }
+input[type=range] { display: block; margin: 4px 0 12px; width: 100%; height: 22px; }
+.scale, details { border-top: 1px solid var(--edge); padding-top: 16px; margin-top: 18px; }
+summary { color: var(--muted); font-size: 14px; font-weight: 550; }
+pre { font: 13px/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+#error { color: #9a3227; }
+.sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr) 230px; gap: 22px; }
+}
+@media (max-width: 740px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .notebook { display: contents; }
+  .notebook > .toolbar, .sheet:first-of-type { order: -2; }
+  aside { order: -1; margin-bottom: 18px; }
+  header { padding-block: 16px; gap: 6px; margin-bottom: 18px; }
+  h1 { font-size: 24px; gap: 4px; }
+  h1 svg { width: 25px; }
+  button, select { font-size: 13px; padding: 9px 8px; }
+  #copy { min-width: 86px; }
+  .caption { padding: 12px 16px 0; }
+  .writing { padding-inline: 16px; }
+  .toolbar { flex-wrap: wrap; }
+  .toolbar label:first-child { position: absolute; clip-path: inset(50%); }
+  .features { gap: 10px 16px; }
+  #axes { display: grid; gap: 0 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scale { margin-top: 0; padding-top: 10px; }
+  details { margin-top: 0; padding-top: 10px; }
+  aside label { font-size: 13px; }
+}
+@media (max-width: 370px) {
+  h1 svg { display: none; }
+  h1 { font-size: 21px; }
+  #axes { grid-template-columns: minmax(0, 1fr); }
+}
