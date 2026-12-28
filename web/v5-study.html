@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Allograph · V5 letter study</title>
+    <style>
+      @font-face {
+        font-family: original;
+        src: url(../fonts/AllographV4.woff2);
+      }
+      @font-face {
+        font-family: study;
+        src: url(../fonts/AllographV5-Study.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f5f7;
+        color: #172945;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1110px;
+        padding: 38px 5vw;
+        margin: auto;
+      }
+      header,
+      .control,
+      .top,
+      .toggle {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header {
+        border-bottom: 1px solid #d3dce7;
+        padding-bottom: 15px;
+        margin-bottom: 30px;
+      }
+      header strong {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 26px;
+        letter-spacing: -1.2px;
+      }
+      header a {
+        margin-left: auto;
+        font-size: 13px;
+        color: #50617b;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+        letter-spacing: -0.04em;
+        line-height: 1.18;
+        margin: 0;
+      }
+      p {
+        color: #485874;
+        margin: 10px 0 24px;
+      }
+      button,
+      textarea {
+        font: inherit;
+        background: #fff;
+        border: 1px solid #cdd5e0;
+        border-radius: 8px;
+        padding: 9px 16px;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 540;
+        padding: 8px 14px;
+      }
+      button[aria-pressed="true"] {
+        color: white;
+        background: #234ed4;
+        border-color: #234ed4;
+      }
+      button:hover {
+        border-color: #234ed4;
+      }
+      :focus-visible {
+        outline: 2px solid #234ed4;
+        outline-offset: 3px;
+      }
+      .control {
+        margin: 22px 0 12px;
+      }
+      textarea {
+        width: 100%;
+        background: white;
+        resize: vertical;
+        display: block;
+      }
+      .toggle {
+        margin-left: auto;
+        gap: 6px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      input {
+        accent-color: #234ed4;
+        width: 17px;
+        height: 17px;
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 18px;
+      }
+      article {
+        border: 1px solid #d9dce3;
+        box-shadow: 0 2px 4px #1d345309;
+        border-radius: 12px;
+        background: #fffef9;
+        overflow: hidden;
+      }
+      .top {
+        justify-content: space-between;
+        margin: 17px 22px 0;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .top span {
+        color: #546581;
+        font-weight: 450;
+        font-size: 13px;
+      }
+      .ink {
+        --size: clamp(50px, 7vw, 80px);
+        font:
+          var(--size) / 1.46 original,
+          sans-serif;
+        font-feature-settings:
+          "calt" 1,
+          "kern" 1,
+          "liga" 1,
+          "dlig" 0;
+        font-variation-settings:
+          "SPED" 32,
+          "JOIN" 50,
+          "PENW" 54,
+          "SLNT" 0,
+          "BASE" 20,
+          "SPAC" 57,
+          "NEAT" 64;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #17376b;
+        padding: 8px 22px 26px;
+        background: repeating-linear-gradient(transparent 0 calc(1.46em - 1px), #d9e6f6 0 1.46em);
+        background-position: 0 calc(8px - 0.26em);
+      }
+      #after {
+        font-family: study, sans-serif;
+      }
+      .long .ink {
+        --size: clamp(30px, 3.6vw, 43px);
+      }
+      ::highlight(repeats) {
+        background: #ffe6ac;
+        color: #713f12;
+      }
+      .foot {
+        margin: 16px 0 0;
+        font-size: 14px;
+      }
+      [hidden] {
+        display: none;
+      }
+      @media (max-width: 680px) {
+        main {
+          padding: 20px 4vw;
+        }
+        header {
+          margin-bottom: 18px;
+        }
+        header strong {
+          font-size: 22px;
+        }
+        .duo {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .ink {
+          --size: 46px;
+          padding: 4px 18px 14px;
+          background-position: 0 calc(4px - 0.26em);
+        }
+        .toggle {
+          margin-left: 0;
+        }
+        .top {
+          margin: 11px 18px 0;
+        }
+        button {
+          padding: 7px 10px;
+        }
+        .control {
+          gap: 8px;
+        }
+        p {
+          margin-bottom: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><svg
+            aria-hidden="true"
+            width="32"
+            height="32"
+            viewBox="0 0 36 36"
+            fill="none"
+            stroke="#234ed4"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m4 31 4-17 14-6 6 6-6 14-18 3 10-10M22 8l4-5 7 7-5 4" />
+            <circle cx="16" cy="19" r="2.8" /></svg
+          >allograph</strong
+        ><a href="index.html">Back to the lab</a>
+      </header>
+      <h1>How many ways can you write “ha”?</h1>
+      <p>
+        Look at the three pairs in “hahaha”. V4 repeats one pair. The study picks three different pairs
+        from the same handwriting.
+      </p>
+      <div class="control">
+        <button type="button" aria-pressed="true">Repeats</button>
+        <button type="button" aria-pressed="false">Words</button>
+        <button type="button" aria-pressed="false">Notebook</button>
+        <label class="toggle"><input id="mark" type="checkbox" />Mark repeat patterns</label>
+      </div>
+      <textarea id="entry" rows="2" aria-label="Edit both samples" spellcheck="false">
+hahaha
+banana</textarea
+      >
+      <div class="duo">
+        <article>
+          <div class="top">V4 <span>Current font</span></div>
+          <div class="ink" id="before"></div>
+        </article>
+        <article>
+          <div class="top">V5 study <span>New selection rule</span></div>
+          <div class="ink" id="after"></div>
+        </article>
+      </div>
+      <p class="foot" id="caption">
+        Both samples use the Obsidian preset. When a lowercase letter returns after one different
+        lowercase letter, the study advances three places through its eight forms. The highlight marks
+        patterns in the text. Ligatures can interrupt the rule.
+      </p>
+    </main>
+    <script>
+      const entry = document.querySelector("#entry"),
+        mark = document.querySelector("#mark"),
+        options = document.querySelectorAll("button");
+      const samples = [
+        entry.defaultValue,
+        "paper   cocoa\nminimum\ntomorrow",
+        "I keep a little notebook in my bag. It's full of lists, half-finished letters and different ways to write the same thing.",
+      ];
+      const areas = [...document.querySelectorAll(".ink")];
+      if (!CSS.highlights || !window.Highlight) mark.parentNode.hidden = true;
+      function render() {
+        const text = entry.value;
+        document.body.classList.toggle(
+          "long",
+          text.split("\n").some((line) => line.length > 7),
+        );
+        const ranges = [];
+        for (const area of areas) {
+          area.textContent = text;
+          if (!mark.checked) continue;
+          for (let i = 2; i < text.length; i++) {
+            if (
+              text[i] === text[i - 2] &&
+              text[i] !== text[i - 1] &&
+              /^[a-z]{2}$/.test(text.slice(i - 1, i + 1))
+            ) {
+              const r = new Range();
+              r.setStart(area.firstChild, i);
+              r.setEnd(area.firstChild, i + 1);
+              ranges.push(r);
+            }
+          }
+        }
+        if (CSS.highlights && window.Highlight) CSS.highlights.set("repeats", new Highlight(...ranges));
+        options.forEach((b, i) => b.setAttribute("aria-pressed", String(text === samples[i])));
+      }
+      options.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            entry.value = samples[i];
+            render();
+          }),
+      );
+      entry.oninput = mark.onchange = render;
+      render();
+      document.fonts.ready.then(() => {
+        if ([...document.fonts].some((f) => f.status === "error"))
+          document.querySelector("#caption").textContent =
+            "Couldn’t load both fonts. Keep the web and fonts folders together.";
+      });
+    </script>
+  </body>
+</html>

@@ -1,6 +1,9 @@
 """Check the desktop and web fonts using HarfBuzz and FontTools."""
 
+from io import BytesIO
+from itertools import permutations
 from pathlib import Path
+from string import ascii_lowercase
 
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
@@ -61,6 +64,39 @@ def check_variations(font):
         assert len(plain) == 2 and len(joined) == 1, (pair, plain, joined)
 
 
+def check_study(v4):
+    # HarfBuzz needs the decompressed font for shaping.
+    with TTFont(FONTS / "AllographV5-Study.woff2", recalcTimestamp=False) as web:
+        assert web.flavor == "woff2"
+        with TTFont(FONTS / "AllographV4-Regular.ttf") as original:
+            for tag in ("cmap", "glyf", "hmtx", "GPOS", "fvar", "gvar"):
+                assert web.getTableData(tag) == original.getTableData(tag), tag
+        data = BytesIO()
+        web.flavor = None
+        web.save(data)
+    study = hb.Font(hb.Face(data.getvalue()))
+    check_variations(study)
+
+    checked = 0
+    for x, y in permutations(ascii_lowercase, 2):
+        text = (x + y) * 8
+        old, _ = shape(v4, text)
+        new, _ = shape(study, text)
+        if len(old) != len(text):  # th or ht creates a standard ligature.
+            assert new == old, text
+            continue
+        assert len(new) == len(text)
+        assert len(set(new[::2])) == len(set(new[1::2])) == 8, text
+        checked += 1
+    assert checked == 648
+    for text in ("nnnnnnnn", "a a", "a.a", "0123456789", "11:22 $12.50?!"):
+        assert shape(study, text) == shape(v4, text), text
+    for text in ("hahaha", "banana", "minimum"):
+        assert shape(study, text, calt=False) == shape(v4, text, calt=False)
+        assert shape(study, text)[0] != shape(v4, text)[0]
+    print(f"PASS: V5 study ({checked} alternating pairs)")
+
+
 def main():
     widths = []
     for version, count in enumerate((100, 182, 409, 415), start=1):
@@ -98,6 +134,7 @@ def main():
             assert width != shape(font, text, kern=False)[1]
         if version == 4:
             check_variations(font)
+            check_study(font)
         print(f"PASS: V{version} ({count} glyphs)")
     assert widths[0] != widths[1]
 

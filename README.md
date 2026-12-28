@@ -15,6 +15,12 @@ Open [web/index.html](web/index.html) in a browser from a local copy of the repo
 
 Install a TTF for desktop use. On a website, link [allograph.css](web/allograph.css) and use the `handwritten` (V3) or `handwritten-v4` class. Keep the `web` and `fonts` folders side by side. For a personal browser override, install V3 and scope [stylus.css](web/stylus.css) to the sites you choose.
 
+## v5 letter study
+
+Open [the comparison](web/v5-study.html) locally and try `hahaha`, `banana` and `minimum`. The experimental web font uses V4’s outlines and seven axes. When a lowercase letter returns after a different lowercase letter, the second pass through `calt` advances three positions through the returning letter’s eight forms. A space or ligature breaks the pattern.
+
+Run `python src/build_v5_study.py` to rebuild [the study font](fonts/AllographV5-Study.woff2) from the checked-in V4 TTF. Verify it with `python tests/check_shaping.py`. The main lab still uses V4.
+
 ## v4 controls
 
 | Axis | Range | Default |
